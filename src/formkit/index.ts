@@ -47,3 +47,18 @@ export {
   type Option,
 } from "./notification.js";
 export { formData, choices, picker, choose, lines } from "./picker.js";
+export {
+  frame,
+  framework,
+  height,
+  timeout,
+  elements,
+  exposeSettings,
+  integrity,
+  rendererFile,
+  mustRendererFile,
+  rendererURL,
+  integrityOf,
+  integrityOfBytes,
+  type RendererOption,
+} from "./renderer.js";

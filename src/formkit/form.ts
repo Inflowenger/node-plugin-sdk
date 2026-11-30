@@ -6,7 +6,7 @@
 // where the two drift apart (a property renamed in one and not the other), and
 // keeps the order of the form in the order of the code.
 
-import type { FormBuilder, Request, Response, Settings } from "../models.js";
+import type { FormBuilder, Renderer, Request, Response, Settings } from "../models.js";
 import type { Field } from "./field.js";
 
 // section is one run of fields. An untitled section renders its controls
@@ -25,6 +25,7 @@ export class Form {
   private description = "";
   private submitTo_ = "";
   private sections: Section[] = [];
+  private renderer_: Renderer | undefined;
 
   constructor(title: string) {
     this.title_ = title;
@@ -42,6 +43,15 @@ export class Form {
    */
   submitTo(method: string): Form {
     this.submitTo_ = method;
+    return this;
+  }
+
+  /**
+   * Attach a code renderer for a dialog JSON Forms cannot describe. The schema
+   * and UI schema are still built — they are the data contract and the fallback.
+   */
+  renderer(renderer: Renderer): Form {
+    this.renderer_ = renderer;
     return this;
   }
 
@@ -162,11 +172,13 @@ export class Form {
   build(): FormBuilder {
     const err = this.validate();
     if (err) throw err;
-    return {
+    const out: FormBuilder = {
       submit_to: this.submitTo_,
       jsonschema: this.schema(),
       jsonui: this.ui(),
     };
+    if (this.renderer_ !== undefined) out.renderer = this.renderer_;
+    return out;
   }
 
   /**

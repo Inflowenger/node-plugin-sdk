@@ -64,12 +64,19 @@ export { Command, PluginSignal, Conclusion, succeeded, canceled } from "./types.
 
 export { NatsBox } from "./nats.js";
 
+export {
+  RendererJSONForms,
+  RendererRemote,
+  RendererFrame,
+} from "./models.js";
+
 export type {
   IPlugin,
   JobHandler,
   PluginIntro,
   Icon,
   FormBuilder,
+  Renderer,
   Action,
   OutboundPort,
   Settings,

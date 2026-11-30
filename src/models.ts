@@ -42,6 +42,35 @@ export interface Icon {
   icon?: string;
 }
 
+/** Engine names for FormBuilder.renderer — mirrors Go sdkv1.Renderer*. */
+export const RendererJSONForms = "jsonforms" as const;
+export const RendererRemote = "remote" as const;
+export const RendererFrame = "iframe" as const;
+
+/**
+ * The `renderer` field of a form document: which engine draws it and, for a
+ * code renderer, what to run. Mirrors Go sdkv1.Renderer.
+ */
+export interface Renderer {
+  type: string;
+  /** URL of an ES module the sandbox imports (preferred over inline code). */
+  module?: string;
+  /** Module source carried inline — e.g. go:embed / readFileSync. */
+  code?: string;
+  /** Subresource-Integrity hash verified before a URL module runs. */
+  integrity?: string;
+  /** Build hint: "vue", "react", "preact", "svelte", "vanilla". */
+  framework?: string;
+  /** Narrows the host element allow-list for this dialog. */
+  elements?: string[];
+  /** Dialog height in pixels, or omitted for auto. */
+  height?: number;
+  /** Milliseconds to wait before the host falls back to JSON Forms. */
+  timeout?: number;
+  /** Hand the settings profile to the guest (credentials — use sparingly). */
+  exposeSettings?: boolean;
+}
+
 /**
  * Action form configuration — JSON Schema (data model) + UI Schema (layout),
  * rendered by JSON Forms. Reply to inflow.v1.<PLUGIN_ID>.<ACTION>.@form.
@@ -53,6 +82,11 @@ export interface FormBuilder {
   jsonui?: string;
   /** JSON Schema (JSON string). */
   jsonschema?: string;
+  /**
+   * Optional code renderer. Omitted means JSON Forms (backward compatible).
+   * @see https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-sandbox
+   */
+  renderer?: Renderer;
 }
 
 /** A single action the node can perform. */

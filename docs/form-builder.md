@@ -11,6 +11,7 @@ interface FormBuilder {
   submit_to?: string;  // optional meta function for live validation
   jsonui?: string;     // the UI Schema (layout / widgets) — a JSON string
   jsonschema?: string; // the JSON Schema (data model / validation) — a JSON string
+  renderer?: Renderer; // optional code renderer — omit for JSON Forms (default)
 }
 ```
 
@@ -27,8 +28,8 @@ interface FormBuilder {
 ## Rendering: JSON Forms + `x-inflow-ui`
 
 Forms are rendered by [**JSON Forms**](https://jsonforms.io). Inflowenger ships a Vue
-3 renderer set, `@inflowenger/inflow-ui`, that extends JSON Forms with custom
-`x-inflow-ui` renderers tailored to the canvas. Because it is plain JSON Schema + UI
+3 renderer set, [`@inflowenger/plugin-form-builder`](https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-form-builder),
+that extends JSON Forms with the `x-inflow-ui` key. Because it is plain JSON Schema + UI
 Schema, any JSON Forms tooling can author or preview a form.
 
 A minimal action form:
@@ -137,6 +138,57 @@ node. `picker` is `choose` with the error thrown instead of handled;
 `Notification` / `info` / `success` / `warning` / `failure` / `help` and the
 `NotifKey` constant are the message vocabulary, shared by form-time hints and
 button answers.
+
+## When the dialog is not a form
+
+Most dialogs stay declarative. When JSON Forms cannot describe the UI (query
+builders, row pickers, maps), attach a **code renderer** and ship a compiled ES
+module. The schema and UI schema are still required — they are the data contract
+and the fallback when the bundle fails.
+
+```ts
+import { formkit } from "@inflowenger/node-plugin-sdk";
+
+// Inline the bundle (Node has no go:embed — read the built file at start-up or ship URL):
+const inline = formkit
+  .form("Run query")
+  .add(formkit.textArea("query", "Query").required())
+  .renderer(
+    formkit.mustRendererFile("ui/dist/query-builder.js", formkit.framework("vue")),
+  )
+  .build();
+
+// Or serve the file and point at it (pair with integrityOf + integrity):
+const served = formkit
+  .form("Run query")
+  .add(formkit.textArea("query", "Query").required())
+  .renderer(
+    formkit.rendererURL(
+      "https://plugin.example/ui.js",
+      formkit.integrity(formkit.integrityOf("ui/dist/query-builder.js")),
+    ),
+  )
+  .build();
+```
+
+| Helper | Use when |
+|---|---|
+| `formkit.mustRendererFile(path, …)` | Bundle on disk — inlined on the wire (like Go `go:embed`) |
+| `formkit.rendererURL(url, …)` + `formkit.integrity(hash)` | Plugin serves the file; browser caches it |
+| `formkit.frame()` | Guest needs a real document (canvas, complex layout) instead of the default Worker |
+
+Compile the guest as one self-contained ES module (`external: []`):
+
+```sh
+npm install -D @inflowenger/ui-compile
+npx @inflowenger/ui-compile ./ui
+# → ui/renderer-vue.js, ui/renderer-react.js, …
+```
+
+Vue SFC workflow, React/Preact guests, and the `ctx` API are documented in
+[`@inflowenger/plugin-sandbox`](https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-sandbox).
+The full narrative (Go, Node, Python, FloMorphic) lives in
+[plugin-catalog — custom form renderers](https://github.com/Inflowenger/plugin-catalog/blob/main/docs/custom-form-renderers.md).
 
 ## Settings (onboarding) forms
 

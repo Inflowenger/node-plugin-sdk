@@ -24,6 +24,7 @@ carries the current developer knowledge base —
 [`build-a-plugin.md`](https://github.com/Inflowenger/plugin-catalog/blob/main/docs/build-a-plugin.md) (build from zero),
 [`run-a-plugin.md`](https://github.com/Inflowenger/plugin-catalog/blob/main/docs/run-a-plugin.md),
 [`dependent-fields.md`](https://github.com/Inflowenger/plugin-catalog/blob/main/docs/dependent-fields.md),
+[`custom-form-renderers.md`](https://github.com/Inflowenger/plugin-catalog/blob/main/docs/custom-form-renderers.md) (code drawer — `npx @inflowenger/ui-compile ./ui`),
 [`sdks.md`](https://github.com/Inflowenger/plugin-catalog/blob/main/docs/sdks.md) (the SDK matrix) and
 [`publishing.md`](https://github.com/Inflowenger/plugin-catalog/blob/main/docs/publishing.md) — plus
 [`plugins/`](https://github.com/Inflowenger/plugin-catalog/tree/main/plugins), an entry per shipped plugin pointing at its
@@ -253,6 +254,15 @@ a different repo), nor for the Go SDK.
   this — a message is not form data, and one declared as a field is sent to the
   service and stored with the rest. The catalog's `dependent-fields.md` still
   describes the pre-`x-inflow-notif` status-field workaround; this supersedes it.
+
+## Custom drawer (rare — not JSON Forms)
+
+- Prefer `formkit` for almost every action. Use a **code renderer** only when the UI
+  must measure or draw something JSON Forms cannot.
+- Compile: `npx @inflowenger/ui-compile ./ui` → embed with
+  `formkit.mustRendererFile` / `mustRendererFile`. **Keep `jsonschema` + `jsonui`** on
+  the wire for fallback. See catalog `custom-form-renderers.md` and
+  [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample).
 
 ## Known limitations to respect
 
